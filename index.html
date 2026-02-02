@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Méthode STAR & Pitch - LS4YOU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ls-red: #FF4B5C;
+            --ls-yellow: #FFD166;
+            --ls-turquoise: #46e3cf;
+            --ls-dark: #1A1A1A;
+        }
+
+        body { font-family: 'Poppins', sans-serif; background: #fcfdfe; color: var(--ls-dark); min-height: 100vh; overflow-x: hidden; }
+        h1, h2, h3, h4 { font-family: 'Montserrat', sans-serif; font-weight: 800; }
+        
+        .halo { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.12; z-index: -1; pointer-events: none; }
+        .ls-card { background: white; border-radius: 32px; border: 1px solid #f1f5f9; box-shadow: 0 20px 50px rgba(0,0,0,0.04); transition: all 0.3s; }
+        
+        .input-box { border-bottom: 2px solid #f1f5f9; padding: 1rem 0; transition: all 0.3s; outline: none; width: 100%; font-size: 1.1rem; font-style: italic; background: transparent; }
+        .input-box:focus { border-color: var(--ls-turquoise); }
+        
+        .btn-primary { background: var(--ls-red); color: white; border-radius: 50px; padding: 1.2rem 3rem; font-weight: 800; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px; }
+        .btn-primary:hover:not(:disabled) { transform: scale(1.03); box-shadow: 0 10px 30px rgba(255, 75, 92, 0.3); }
+        
+        .theme-btn { border: 2px solid #f1f5f9; padding: 2.5rem; border-radius: 32px; text-align: center; transition: all 0.3s; background: white; }
+        .theme-btn:hover { border-color: var(--ls-turquoise); transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        
+        .help-text { font-size: 0.85rem; color: #94a3b8; margin-top: 0.5rem; line-height: 1.4; }
+        .step-active { border-left: 8px solid var(--ls-turquoise) !important; background: #f0fdfa !important; }
+
+        .progress-bar-container { height: 8px; background: #f1f5f9; border-radius: 4px; overflow: hidden; width: 200px; }
+        .progress-bar-fill { height: 100%; background: var(--ls-turquoise); transition: width 0.5s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade { animation: fadeIn 0.4s ease-out forwards; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <header id="header" class="px-12 py-8 flex justify-between items-center border-b bg-white sticky top-0 z-50">
+        <div class="flex items-center gap-6">
+            <img src="https://www.lifeskills4youth.eu/wp-content/uploads/2024/07/LS4YOU_Logo_whiteback.jpg" alt="Logo" class="h-12">
+            <div class="h-8 w-[2px] bg-slate-100"></div>
+            <h1 class="text-xl tracking-tighter uppercase">Mon Expérience STAR</h1>
+        </div>
+        <div id="nav-info" class="hidden flex items-center gap-6">
+            <div class="progress-bar-container"><div id="progress-fill" class="progress-bar-fill" style="width: 0%"></div></div>
+            <img src="https://static.wixstatic.com/media/dd5dab_47743b1c86024865ba19e623a3db327f~mv2.avif/v1/fill/w_224,h_60,al_c,q_80,enc_avif,quality_auto/dd5dab_47743b1c86024865ba19e623a3db327f~mv2.avif" alt="MLPB" class="h-8">
+        </div>
+    </header>
+
+    <main id="main" class="max-w-6xl mx-auto px-12 py-12 flex-grow flex flex-col justify-center min-h-[70vh]">
+        <div class="halo w-[600px] h-[600px] bg-[var(--ls-turquoise)] -top-20 -right-20"></div>
+        <div id="view-content" class="w-full">
+            <!-- Injecté par JavaScript -->
+        </div>
+    </main>
+
+    <script>
+        let state = {
+            step: 0, // 0: Home, 1: Theme, 2: S, 3: T, 4: A, 5: R, 6: Results
+            theme: '',
+            s: '', t: '', a: '', r: '',
+            skills: [],
+            pitch: ''
+        };
+
+        const app = {
+            init() { this.render(); },
+
+            render() {
+                const container = document.getElementById('view-content');
+                const navInfo = document.getElementById('nav-info');
+                container.innerHTML = '';
+                
+                navInfo.classList.toggle('hidden', state.step === 0 || state.step === 1);
+                if(state.step > 1 && state.step < 6) {
+                    document.getElementById('progress-fill').style.width = ((state.step - 1) / 4 * 100) + '%';
+                }
+
+                switch(state.step) {
+                    case 0: container.innerHTML = this.viewHome(); break;
+                    case 1: container.innerHTML = this.viewThemes(); break;
+                    case 2: container.innerHTML = this.viewStep('S', 'La Situation', 'Où et quand cela s\'est-il passé ? Quel était le décor ?', 'Ex: Lors de mon stage en boulangerie l\'été dernier, il y avait une panne de machine un samedi matin...', state.s); break;
+                    case 3: container.innerHTML = this.viewStep('T', 'La Tâche', 'Quel était ton rôle ou le défi à relever précisément ?', 'Ex: Je devais gérer l\'accueil des clients seul pendant que mon tuteur réparait la machine...', state.t); break;
+                    case 4: container.innerHTML = this.viewStep('A', 'L\'Action', 'Qu\'as-tu fait concrètement ? (Utilise "J\'ai + verbe")', 'Ex: J\'ai pris l\'initiative d\'expliquer la situation aux clients, j\'ai offert un café pour patienter et j\'ai organisé une file d\'attente...', state.a); break;
+                    case 5: container.innerHTML = this.viewStep('R', 'Le Résultat', 'Quelle a été la fin de l\'histoire ? Qu\'as-tu appris sur toi ?', 'Ex: Les clients sont restés calmes, mon responsable m\'a félicité pour mon sang-froid et j\'ai appris que j\'aimais gérer l\'imprévu.', state.r); break;
+                    case 6: container.innerHTML = this.viewResults(); break;
+                }
+                lucide.createIcons();
+            },
+
+            viewHome() {
+                return `
+                    <div class="text-center animate-fade">
+                        <h2 class="text-7xl uppercase mb-8 leading-none tracking-tighter">Tes Expériences sont des <br><span class="text-[var(--ls-red)]">Super-Pouvoirs.</span></h2>
+                        <p class="text-xl text-slate-500 max-w-2xl mx-auto mb-12 font-medium leading-relaxed">
+                            Même sans un long CV, tes stages, tes missions de bénévolat ou tes jobs d'été ont révélé des talents. Apprends à les raconter comme un pro.
+                        </p>
+                        <button onclick="state.step=1; app.render();" class="btn-primary">Commencer mon récit</button>
+                    </div>
+                `;
+            },
+
+            viewThemes() {
+                const themes = [
+                    { t: "Expérience de Travail", d: "Job d'été, petit boulot, CDD...", i: "briefcase" },
+                    { t: "Stage en Entreprise", d: "Découverte, formation, immersion...", i: "graduation-cap" },
+                    { t: "Bénévolat / Volontariat", d: "Association, aide, projet collectif...", i: "heart" }
+                ];
+                return `
+                    <div class="animate-fade">
+                        <h2 class="text-4xl mb-12 text-center uppercase tracking-tight">De quelle expérience <br>souhaites-tu parler ?</h2>
+                        <div class="grid grid-cols-3 gap-8">
+                            ${themes.map(item => `
+                                <button onclick="state.theme='${item.t}'; state.step=2; app.render();" class="theme-btn group">
+                                    <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-6 text-slate-300 group-hover:text-[var(--ls-turquoise)] transition-colors shadow-inner">
+                                        <i data-lucide="${item.i}" class="w-8 h-8"></i>
+                                    </div>
+                                    <h3 class="text-xl font-bold mb-2">${item.t}</h3>
+                                    <p class="text-xs text-slate-400 font-medium leading-relaxed">${item.d}</p>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            },
+
+            viewStep(letter, title, question, placeholder, value) {
+                const colors = { S: '#FF4B5C', T: '#FFD166', A: '#46e3cf', R: '#FF8066' };
+                const tips = {
+                    S: "Conseil : Sois précis sur le lieu et l'ambiance pour que le recruteur imagine la scène.",
+                    T: "Conseil : C'est ici que tu définis l'objectif. Que devait-il se passer si tout allait bien ?",
+                    A: "Conseil : C'est la partie la plus longue. Détaille tes gestes techniques et tes décisions.",
+                    R: "Conseil : Ne sois pas timide. Si tout s'est bien fini, c'est grâce à ton action !"
+                };
+                return `
+                    <div class="animate-fade max-w-4xl mx-auto w-full">
+                        <div class="mb-10 flex items-center justify-between">
+                            <h2 class="text-4xl uppercase tracking-tighter" style="color: ${colors[letter]}">${letter} - ${title}</h2>
+                            <span class="text-[10px] font-800 uppercase tracking-widest text-slate-300">${state.theme}</span>
+                        </div>
+                        
+                        <div class="ls-card p-12 mb-10 border-t-[12px]" style="border-top-color: ${colors[letter]}">
+                            <h3 class="text-2xl font-bold mb-4 text-slate-800">${question}</h3>
+                            <textarea id="step-input" 
+                                class="input-box min-h-[120px] resize-none" 
+                                placeholder="${placeholder}"
+                                oninput="app.saveVal('${letter.toLowerCase()}', this.value)">${value}</textarea>
+                            <p class="help-text italic mt-6 flex items-center gap-2">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-[var(--ls-yellow)]"></i>
+                                ${tips[letter]}
+                            </p>
+                        </div>
+
+                        <div class="flex justify-between items-center">
+                            <button onclick="state.step--; app.render();" class="text-slate-400 font-bold uppercase text-xs hover:text-ls-red transition-colors flex items-center gap-2">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i> Retour
+                            </button>
+                            <button onclick="app.nextStep('${letter}')" class="btn-primary" style="background: ${colors[letter]}">
+                                ${letter === 'R' ? 'Finaliser mon Pitch' : 'Étape suivante'}
+                            </button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            saveVal(key, val) { state[key] = val; },
+
+            nextStep(letter) {
+                if (letter === 'R') { this.analyzeAndShow(); }
+                else { state.step++; this.render(); }
+            },
+
+            analyzeAndShow() {
+                // Analyse sémantique ultra-simplifiée pour simuler une IA de coaching
+                const text = (state.a + " " + state.r).toLowerCase();
+                const dict = [
+                    { k: ['organisé', 'planifié', 'rangé', 'préparé'], s: 'Sens de l\'organisation' },
+                    { k: ['aidé', 'ensemble', 'équipe', 'groupe', 'partagé'], s: 'Esprit d\'équipe' },
+                    { k: ['calme', 'stress', 'géré', 'patience'], s: 'Gestion du stress' },
+                    { k: ['parlé', 'expliqué', 'écouté', 'accueilli'], s: 'Aisance relationnelle' },
+                    { k: ['seul', 'initiative', 'décidé', 'choisi'], s: 'Autonomie' },
+                    { k: ['appris', 'découvert', 'curieux', 'compris'], s: 'Capacité d\'apprentissage' }
+                ];
+
+                state.skills = dict.filter(item => item.k.some(key => text.includes(key))).map(item => item.s);
+                if (state.skills.length < 2) state.skills = ["Adaptabilité", "Réactivité"];
+
+                state.pitch = `Lors de mon expérience de ${state.theme.toLowerCase()}, j'ai été confronté à ${state.s.toLowerCase()}. Ma mission était de ${state.t.toLowerCase()}. J'ai donc choisi de ${state.a.toLowerCase()}, ce qui a permis de ${state.r.toLowerCase()}. Cette expérience m'a permis de valider mes compétences en ${state.skills[0]} et en ${state.skills[1]}.`;
+                
+                state.step = 6;
+                this.render();
+            },
+
+            viewResults() {
+                return `
+                    <div class="animate-fade pb-20">
+                        <div class="text-center mb-16">
+                            <div class="w-24 h-24 bg-emerald-50 text-emerald-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner">
+                                <i data-lucide="check-circle" class="w-12 h-12"></i>
+                            </div>
+                            <h2 class="text-6xl uppercase tracking-tighter mb-4">Ton Pitch est <span class="text-[var(--ls-turquoise)]">Prêt.</span></h2>
+                            <p class="text-slate-500 text-xl font-medium">Tes gestes réels ont révélé tes véritables forces.</p>
+                        </div>
+
+                        <div class="grid grid-cols-12 gap-10 items-stretch">
+                            <!-- Colonne Compétences -->
+                            <div class="col-span-4 flex flex-col gap-6">
+                                <div class="ls-card p-10 flex-grow border-t-8 border-[var(--ls-turquoise)]">
+                                    <h4 class="text-[10px] font-800 uppercase tracking-widest text-slate-400 mb-8">Tes Life Skills détectées</h4>
+                                    <div class="space-y-4">
+                                        ${state.skills.map(s => `
+                                            <div class="flex items-center gap-4 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                                                <div class="w-2 h-2 rounded-full bg-[var(--ls-turquoise)]"></div>
+                                                <span class="font-bold text-slate-700 text-sm uppercase">${s}</span>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                    <p class="text-[10px] text-slate-400 mt-8 leading-relaxed font-medium italic">"Ces compétences ne sont pas juste des mots : tu les as prouvées par tes actions."</p>
+                                </div>
+                            </div>
+
+                            <!-- Colonne Pitch -->
+                            <div class="col-span-8">
+                                <div class="ls-card p-12 h-full border-t-8 border-[var(--ls-red)] relative overflow-hidden bg-slate-900 text-white">
+                                    <div class="absolute -top-10 -right-10 text-white opacity-5"><i data-lucide="quote" class="w-64 h-64"></i></div>
+                                    <h4 class="text-[10px] font-800 uppercase tracking-widest text-ls-red mb-8">Ta phrase de présentation (Pitch)</h4>
+                                    <p class="text-2xl font-medium leading-relaxed italic opacity-90 mb-10">
+                                        "${state.pitch}"
+                                    </p>
+                                    <div class="flex gap-4">
+                                        <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white px-8 py-4 rounded-full font-bold text-xs uppercase transition-all flex items-center gap-2">
+                                            <i data-lucide="download" class="w-4 h-4"></i> Sauvegarder
+                                        </button>
+                                        <button onclick="location.reload()" class="bg-ls-red text-white px-8 py-4 rounded-full font-bold text-xs uppercase transition-all">Refaire avec une autre histoire</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+        };
+
+        window.onload = () => app.init();
+    </script>
+</body>
+</html>
